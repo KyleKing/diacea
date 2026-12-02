@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -33,7 +33,7 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -389,7 +389,7 @@
   <span class="md-ellipsis">
     
   
-    Personal Style Guides
+    Style Guide
   
 
     
@@ -2114,40 +2114,40 @@ last-resort sniff for D2 (which has no header to recognize).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>diacea/formats.py</code></summary>
-              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="356 "></span><span class="k">def</span><span class="w"> </span><span class="nf">detect_input_format</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="linenos" data-linenos="357 "></span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Identify the input format of text content (or already-parsed JSON).</span>
-<span class="linenos" data-linenos="358 "></span>
-<span class="linenos" data-linenos="359 "></span><span class="sd">    Content signatures are tried first, then the file extension, then a</span>
-<span class="linenos" data-linenos="360 "></span><span class="sd">    last-resort sniff for D2 (which has no header to recognize).</span>
-<span class="linenos" data-linenos="361 "></span>
-<span class="linenos" data-linenos="362 "></span><span class="sd">    Raises:</span>
-<span class="linenos" data-linenos="363 "></span><span class="sd">        ValueError: If no format matches.</span>
-<span class="linenos" data-linenos="364 "></span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos" data-linenos="365 "></span>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-<span class="linenos" data-linenos="366 "></span>        <span class="k">return</span> <span class="n">_detect_json</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-<span class="linenos" data-linenos="367 "></span>
-<span class="linenos" data-linenos="368 "></span>    <span class="k">for</span> <span class="n">fmt</span> <span class="ow">in</span> <span class="n">INPUT_FORMATS</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-<span class="linenos" data-linenos="369 "></span>        <span class="k">if</span> <span class="n">fmt</span><span class="o">.</span><span class="n">sniff_text</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">fmt</span><span class="o">.</span><span class="n">sniff_text</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-<span class="linenos" data-linenos="370 "></span>            <span class="k">return</span> <span class="n">fmt</span><span class="o">.</span><span class="n">name</span>
-<span class="linenos" data-linenos="371 "></span>    <span class="k">try</span><span class="p">:</span>
-<span class="linenos" data-linenos="372 "></span>        <span class="n">parsed</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-<span class="linenos" data-linenos="373 "></span>    <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">:</span>
-<span class="linenos" data-linenos="374 "></span>        <span class="n">parsed</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="linenos" data-linenos="375 "></span>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-<span class="linenos" data-linenos="376 "></span>        <span class="k">return</span> <span class="n">_detect_json</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span>
-<span class="linenos" data-linenos="377 "></span>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-<span class="linenos" data-linenos="378 "></span>        <span class="k">return</span> <span class="s1">&#39;excalidraw&#39;</span>
-<span class="linenos" data-linenos="379 "></span>
-<span class="linenos" data-linenos="380 "></span>    <span class="k">if</span> <span class="n">filename</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">by_suffix</span> <span class="o">:=</span> <span class="n">input_format_for_path</span><span class="p">(</span><span class="n">filename</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<span class="linenos" data-linenos="381 "></span>        <span class="k">return</span> <span class="n">by_suffix</span>
-<span class="linenos" data-linenos="382 "></span>    <span class="k">if</span> <span class="n">is_d2</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-<span class="linenos" data-linenos="383 "></span>        <span class="k">return</span> <span class="s1">&#39;d2&#39;</span>
-<span class="linenos" data-linenos="384 "></span>    <span class="n">known</span> <span class="o">=</span> <span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">INPUT_FORMATS</span><span class="p">))</span>
-<span class="linenos" data-linenos="385 "></span>    <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
-<span class="linenos" data-linenos="386 "></span>        <span class="sa">f</span><span class="s1">&#39;Could not detect input format (supported: </span><span class="si">{</span><span class="n">known</span><span class="si">}</span><span class="s1">); &#39;</span>
-<span class="linenos" data-linenos="387 "></span>        <span class="s1">&#39;if the file is valid, name its format with --input-format (or input_format= in Python)&#39;</span>
-<span class="linenos" data-linenos="388 "></span>    <span class="p">)</span>
-<span class="linenos" data-linenos="389 "></span>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="361 "></span><span class="k">def</span><span class="w"> </span><span class="nf">detect_input_format</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="linenos" data-linenos="362 "></span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Identify the input format of text content (or already-parsed JSON).</span>
+<span class="linenos" data-linenos="363 "></span>
+<span class="linenos" data-linenos="364 "></span><span class="sd">    Content signatures are tried first, then the file extension, then a</span>
+<span class="linenos" data-linenos="365 "></span><span class="sd">    last-resort sniff for D2 (which has no header to recognize).</span>
+<span class="linenos" data-linenos="366 "></span>
+<span class="linenos" data-linenos="367 "></span><span class="sd">    Raises:</span>
+<span class="linenos" data-linenos="368 "></span><span class="sd">        ValueError: If no format matches.</span>
+<span class="linenos" data-linenos="369 "></span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos" data-linenos="370 "></span>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="linenos" data-linenos="371 "></span>        <span class="k">return</span> <span class="n">_detect_json</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="linenos" data-linenos="372 "></span>
+<span class="linenos" data-linenos="373 "></span>    <span class="k">for</span> <span class="n">fmt</span> <span class="ow">in</span> <span class="n">INPUT_FORMATS</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+<span class="linenos" data-linenos="374 "></span>        <span class="k">if</span> <span class="n">fmt</span><span class="o">.</span><span class="n">sniff_text</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">fmt</span><span class="o">.</span><span class="n">sniff_text</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="linenos" data-linenos="375 "></span>            <span class="k">return</span> <span class="n">fmt</span><span class="o">.</span><span class="n">name</span>
+<span class="linenos" data-linenos="376 "></span>    <span class="k">try</span><span class="p">:</span>
+<span class="linenos" data-linenos="377 "></span>        <span class="n">parsed</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="linenos" data-linenos="378 "></span>    <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">:</span>
+<span class="linenos" data-linenos="379 "></span>        <span class="n">parsed</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos" data-linenos="380 "></span>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="linenos" data-linenos="381 "></span>        <span class="k">return</span> <span class="n">_detect_json</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span>
+<span class="linenos" data-linenos="382 "></span>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+<span class="linenos" data-linenos="383 "></span>        <span class="k">return</span> <span class="s1">&#39;excalidraw&#39;</span>
+<span class="linenos" data-linenos="384 "></span>
+<span class="linenos" data-linenos="385 "></span>    <span class="k">if</span> <span class="n">filename</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">by_suffix</span> <span class="o">:=</span> <span class="n">input_format_for_path</span><span class="p">(</span><span class="n">filename</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos" data-linenos="386 "></span>        <span class="k">return</span> <span class="n">by_suffix</span>
+<span class="linenos" data-linenos="387 "></span>    <span class="k">if</span> <span class="n">is_d2</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="linenos" data-linenos="388 "></span>        <span class="k">return</span> <span class="s1">&#39;d2&#39;</span>
+<span class="linenos" data-linenos="389 "></span>    <span class="n">known</span> <span class="o">=</span> <span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">INPUT_FORMATS</span><span class="p">))</span>
+<span class="linenos" data-linenos="390 "></span>    <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+<span class="linenos" data-linenos="391 "></span>        <span class="sa">f</span><span class="s1">&#39;Could not detect input format (supported: </span><span class="si">{</span><span class="n">known</span><span class="si">}</span><span class="s1">); &#39;</span>
+<span class="linenos" data-linenos="392 "></span>        <span class="s1">&#39;if the file is valid, name its format with --input-format (or input_format= in Python)&#39;</span>
+<span class="linenos" data-linenos="393 "></span>    <span class="p">)</span>
+<span class="linenos" data-linenos="394 "></span>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 </code></pre></div>
             </details>
     </div>
@@ -2321,9 +2321,9 @@ backward compatibility, bare conversion invocations without a subcommand
       <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["toc.autohide"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.6.0/tablesort.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.7.1/tablesort.min.js"></script>
       
         <script src="../../../_javascript/tables.js"></script>
       

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -33,7 +33,7 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -389,7 +389,7 @@
   <span class="md-ellipsis">
     
   
-    Personal Style Guides
+    Style Guide
   
 
     
@@ -2382,7 +2382,7 @@
 <span class="linenos" data-linenos="420 "></span>
 <span class="linenos" data-linenos="421 "></span>        <span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="n">shapes</span><span class="p">:</span>
 <span class="linenos" data-linenos="422 "></span>            <span class="n">participant_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sanitize_id</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
-<span class="linenos" data-linenos="423 "></span>            <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_escape_label</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">label</span> <span class="ow">or</span> <span class="n">readable_id</span><span class="p">(</span><span class="n">participant_id</span><span class="p">))</span>
+<span class="linenos" data-linenos="423 "></span>            <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_escape_sequence_label</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">label</span> <span class="ow">or</span> <span class="n">readable_id</span><span class="p">(</span><span class="n">participant_id</span><span class="p">))</span>
 <span class="linenos" data-linenos="424 "></span>            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;    participant </span><span class="si">{</span><span class="n">participant_id</span><span class="si">}</span><span class="s1"> as </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
 <span class="linenos" data-linenos="425 "></span>
 <span class="linenos" data-linenos="426 "></span>        <span class="k">for</span> <span class="n">conn</span> <span class="ow">in</span> <span class="n">connections</span><span class="p">:</span>
@@ -2396,7 +2396,7 @@
 <span class="linenos" data-linenos="434 "></span>            <span class="k">else</span><span class="p">:</span>
 <span class="linenos" data-linenos="435 "></span>                <span class="n">arrow</span> <span class="o">=</span> <span class="s1">&#39;-&gt;&gt;&#39;</span>
 <span class="linenos" data-linenos="436 "></span>
-<span class="linenos" data-linenos="437 "></span>            <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_escape_label</span><span class="p">(</span><span class="n">conn</span><span class="o">.</span><span class="n">label</span> <span class="ow">or</span> <span class="s1">&#39;&#39;</span><span class="p">)</span>
+<span class="linenos" data-linenos="437 "></span>            <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_escape_sequence_label</span><span class="p">(</span><span class="n">conn</span><span class="o">.</span><span class="n">label</span> <span class="ow">or</span> <span class="s1">&#39;&#39;</span><span class="p">)</span>
 <span class="linenos" data-linenos="438 "></span>            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;    </span><span class="si">{</span><span class="n">from_id</span><span class="si">}{</span><span class="n">arrow</span><span class="si">}{</span><span class="n">to_id</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
 <span class="linenos" data-linenos="439 "></span>
 <span class="linenos" data-linenos="440 "></span>        <span class="k">return</span> <span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
@@ -2413,15 +2413,19 @@
 <span class="linenos" data-linenos="451 "></span>        <span class="n">escaped</span> <span class="o">=</span> <span class="n">escaped</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;&gt;&#39;</span><span class="p">,</span> <span class="s1">&#39;&amp;gt;&#39;</span><span class="p">)</span>
 <span class="linenos" data-linenos="452 "></span>        <span class="k">return</span> <span class="n">escaped</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">,</span> <span class="s1">&#39;&lt;br/&gt;&#39;</span><span class="p">)</span>
 <span class="linenos" data-linenos="453 "></span>
-<span class="linenos" data-linenos="454 "></span>    <span class="c1"># Mermaid has no backslash escapes inside quoted strings, so quoted contexts (C4, sequence) use the same entities</span>
-<span class="linenos" data-linenos="455 "></span>    <span class="n">_escape_quoted_label</span> <span class="o">=</span> <span class="n">_escape_label</span>
-<span class="linenos" data-linenos="456 "></span>
-<span class="linenos" data-linenos="457 "></span>    <span class="k">def</span><span class="w"> </span><span class="nf">_escape_pipe_label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="linenos" data-linenos="458 "></span><span class="w">        </span><span class="sd">&quot;&quot;&quot;Escape label for Mermaid pipe-delimited connection labels.&quot;&quot;&quot;</span>
-<span class="linenos" data-linenos="459 "></span>        <span class="n">escaped</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_escape_label</span><span class="p">(</span><span class="n">label</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;|&#39;</span><span class="p">,</span> <span class="s1">&#39;&amp;#124;&#39;</span><span class="p">)</span>
-<span class="linenos" data-linenos="460 "></span>        <span class="k">if</span> <span class="n">_LABEL_CHARS_REQUIRING_QUOTES</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">label</span><span class="p">)</span> <span class="ow">or</span> <span class="n">_ARROW_LIKE_RE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">label</span><span class="p">):</span>
-<span class="linenos" data-linenos="461 "></span>            <span class="k">return</span> <span class="sa">f</span><span class="s1">&#39;&quot;</span><span class="si">{</span><span class="n">escaped</span><span class="si">}</span><span class="s1">&quot;&#39;</span>
-<span class="linenos" data-linenos="462 "></span>        <span class="k">return</span> <span class="n">escaped</span>
+<span class="linenos" data-linenos="454 "></span>    <span class="k">def</span><span class="w"> </span><span class="nf">_escape_sequence_label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="linenos" data-linenos="455 "></span><span class="w">        </span><span class="sd">&quot;&quot;&quot;Escape sequence text, where a bare &#39;;&#39; ends the statement like a line break.&quot;&quot;&quot;</span>
+<span class="linenos" data-linenos="456 "></span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_escape_label</span><span class="p">(</span><span class="n">label</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;;&#39;</span><span class="p">,</span> <span class="s1">&#39;</span><span class="se">\0</span><span class="s1">&#39;</span><span class="p">))</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\0</span><span class="s1">&#39;</span><span class="p">,</span> <span class="s1">&#39;#59;&#39;</span><span class="p">)</span>
+<span class="linenos" data-linenos="457 "></span>
+<span class="linenos" data-linenos="458 "></span>    <span class="c1"># Mermaid has no backslash escapes inside quoted strings, so quoted contexts (C4, sequence) use the same entities</span>
+<span class="linenos" data-linenos="459 "></span>    <span class="n">_escape_quoted_label</span> <span class="o">=</span> <span class="n">_escape_label</span>
+<span class="linenos" data-linenos="460 "></span>
+<span class="linenos" data-linenos="461 "></span>    <span class="k">def</span><span class="w"> </span><span class="nf">_escape_pipe_label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="linenos" data-linenos="462 "></span><span class="w">        </span><span class="sd">&quot;&quot;&quot;Escape label for Mermaid pipe-delimited connection labels.&quot;&quot;&quot;</span>
+<span class="linenos" data-linenos="463 "></span>        <span class="n">escaped</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_escape_label</span><span class="p">(</span><span class="n">label</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;|&#39;</span><span class="p">,</span> <span class="s1">&#39;&amp;#124;&#39;</span><span class="p">)</span>
+<span class="linenos" data-linenos="464 "></span>        <span class="k">if</span> <span class="n">_LABEL_CHARS_REQUIRING_QUOTES</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">label</span><span class="p">)</span> <span class="ow">or</span> <span class="n">_ARROW_LIKE_RE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">label</span><span class="p">):</span>
+<span class="linenos" data-linenos="465 "></span>            <span class="k">return</span> <span class="sa">f</span><span class="s1">&#39;&quot;</span><span class="si">{</span><span class="n">escaped</span><span class="si">}</span><span class="s1">&quot;&#39;</span>
+<span class="linenos" data-linenos="466 "></span>        <span class="k">return</span> <span class="n">escaped</span>
 </code></pre></div>
               </details>
 
@@ -2674,9 +2678,9 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["toc.autohide"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.6.0/tablesort.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.7.1/tablesort.min.js"></script>
       
         <script src="../../../../_javascript/tables.js"></script>
       
