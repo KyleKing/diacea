@@ -37,4 +37,6 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
 
       - name: Run render-gated tests
-        run: uv run nox -s render_gate
+        run: uv run --all-extras pytest tests/test_curated_fixtures.py
+        env:
+          DIACEA_RENDER: "1"

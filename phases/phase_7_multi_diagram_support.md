@@ -56,14 +56,16 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 from .elements import Diagram, Element
 
+
 @dataclass
 class ElementDefinition:
     """Shared element definition that can be referenced across diagrams."""
+
     id: str
     label: str
-    description: str = ""
-    element_type: str = "component"  # system, container, component, etc.
-    technology: str = ""
+    description: str = ''
+    element_type: str = 'component'  # system, container, component, etc.
+    technology: str = ''
     style: Dict[str, any] = field(default_factory=dict)
     tags: List[str] = field(default_factory=list)
     metadata: Dict[str, any] = field(default_factory=dict)
@@ -72,6 +74,7 @@ class ElementDefinition:
 @dataclass
 class DiagramView:
     """A view/diagram within a workspace, referencing shared elements."""
+
     id: str
     name: str
     diagram: Diagram
@@ -85,9 +88,10 @@ class DiagramView:
 @dataclass
 class Workspace:
     """Collection of related diagrams with shared element library."""
+
     id: str
     name: str
-    description: str = ""
+    description: str = ''
 
     # Shared element library - single source of truth
     elements: Dict[str, ElementDefinition] = field(default_factory=dict)
@@ -96,10 +100,10 @@ class Workspace:
     views: Dict[str, DiagramView] = field(default_factory=dict)
 
     # Metadata
-    created: str = ""
-    modified: str = ""
-    author: str = ""
-    version: str = "1.0.0"
+    created: str = ''
+    modified: str = ''
+    author: str = ''
+    version: str = '1.0.0'
 
     def get_element(self, element_id: str) -> Optional[ElementDefinition]:
         """Get element definition by ID."""
@@ -137,9 +141,7 @@ class Workspace:
         for view_id, view in self.views.items():
             for elem_ref in view.element_refs:
                 if elem_ref not in self.elements:
-                    errors.append(
-                        f"View '{view_id}' references undefined element '{elem_ref}'"
-                    )
+                    errors.append(f"View '{view_id}' references undefined element '{elem_ref}'")
 
         return errors
 
@@ -489,27 +491,28 @@ workspace:
 ```python
 # diacea/generators/workspace_plantuml.py
 
+
 def generate_workspace_plantuml(workspace: Workspace, view_id: str) -> str:
     """Generate PlantUML with consistent styling from workspace."""
     view = workspace.get_view(view_id)
     if not view:
-        raise ValueError(f"View {view_id} not found")
+        raise ValueError(f'View {view_id} not found')
 
-    lines = ["@startuml"]
+    lines = ['@startuml']
 
     # Add element definitions with consistent styling
     for elem_id in view.element_refs:
         elem_def = workspace.get_element(elem_id)
         if elem_def:
             # Apply workspace-level styling
-            color = elem_def.style.get("color", "white")
-            lines.append(f"rectangle \"{elem_def.label}\" as {elem_id} #{color}")
+            color = elem_def.style.get('color', 'white')
+            lines.append(f'rectangle "{elem_def.label}" as {elem_id} #{color}')
 
     # Add relationships from diagram
     # ... (use view.diagram for structure)
 
-    lines.append("@enduml")
-    return "\n".join(lines)
+    lines.append('@enduml')
+    return '\n'.join(lines)
 ```
 
 ## Success Criteria

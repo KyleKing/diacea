@@ -81,26 +81,26 @@ from .base import Generator
 class GraphVizConfig:
     """Configuration for GraphViz generator."""
 
-    direction: str = "LR"  # LR, TB, RL, BT
-    graph_type: str = "digraph"  # digraph or graph
+    direction: str = 'LR'  # LR, TB, RL, BT
+    graph_type: str = 'digraph'  # digraph or graph
     node_shape_map: dict[SemanticType, str] = None
     use_clusters: bool = True
-    cluster_prefix: str = "cluster_"
-    indent: str = "    "
+    cluster_prefix: str = 'cluster_'
+    indent: str = '    '
 
     def __post_init__(self):
         if self.node_shape_map is None:
             self.node_shape_map = {
-                SemanticType.COMPONENT: "box",
-                SemanticType.SYSTEM: "box3d",
-                SemanticType.DATABASE: "cylinder",
-                SemanticType.PERSON: "ellipse",
-                SemanticType.QUEUE: "folder",
-                SemanticType.CONTAINER: "component",
-                SemanticType.SERVICE: "box",
-                SemanticType.DECISION: "diamond",
-                SemanticType.EXTERNAL: "octagon",
-                SemanticType.STORAGE: "cylinder",
+                SemanticType.COMPONENT: 'box',
+                SemanticType.SYSTEM: 'box3d',
+                SemanticType.DATABASE: 'cylinder',
+                SemanticType.PERSON: 'ellipse',
+                SemanticType.QUEUE: 'folder',
+                SemanticType.CONTAINER: 'component',
+                SemanticType.SERVICE: 'box',
+                SemanticType.DECISION: 'diamond',
+                SemanticType.EXTERNAL: 'octagon',
+                SemanticType.STORAGE: 'cylinder',
             }
 
 
@@ -116,13 +116,13 @@ class GraphVizGenerator(Generator):
 
         # Header
         graph_type = self.config.graph_type
-        lines.append(f"{graph_type} G {{")
+        lines.append(f'{graph_type} G {{')
 
         # Graph attributes
-        lines.append(f"{self.config.indent}rankdir={self.config.direction};")
-        lines.append(f"{self.config.indent}node [fontname=\"Helvetica\"];")
-        lines.append(f"{self.config.indent}edge [fontname=\"Helvetica\"];")
-        lines.append("")
+        lines.append(f'{self.config.indent}rankdir={self.config.direction};')
+        lines.append(f'{self.config.indent}node [fontname="Helvetica"];')
+        lines.append(f'{self.config.indent}edge [fontname="Helvetica"];')
+        lines.append('')
 
         # Process groups as clusters
         if self.config.use_clusters:
@@ -135,9 +135,9 @@ class GraphVizGenerator(Generator):
         self._write_connections(diagram, lines)
 
         # Footer
-        lines.append("}")
+        lines.append('}')
 
-        return "\n".join(lines)
+        return '\n'.join(lines)
 
     def _write_groups(self, diagram: Diagram, lines: list[str]) -> None:
         """Write groups as subgraph clusters."""
@@ -147,8 +147,8 @@ class GraphVizGenerator(Generator):
             cluster_id = self._sanitize_id(group.id)
             indent = self.config.indent
 
-            lines.append(f"{indent}subgraph {self.config.cluster_prefix}{cluster_id} {{")
-            lines.append(f"{indent}{indent}label=\"{self._escape_label(group.label)}\";")
+            lines.append(f'{indent}subgraph {self.config.cluster_prefix}{cluster_id} {{')
+            lines.append(f'{indent}{indent}label="{self._escape_label(group.label)}";')
 
             # Add child nodes
             for child_id in group.children:
@@ -157,13 +157,10 @@ class GraphVizGenerator(Generator):
                     sanitized_id = self._sanitize_id(child.id)
                     shape = self._get_node_shape(child)
                     label = self._escape_label(child.label)
-                    lines.append(
-                        f"{indent}{indent}{sanitized_id} "
-                        f"[shape={shape}, label=\"{label}\"];"
-                    )
+                    lines.append(f'{indent}{indent}{sanitized_id} [shape={shape}, label="{label}"];')
 
-            lines.append(f"{indent}}}")
-            lines.append("")
+            lines.append(f'{indent}}}')
+            lines.append('')
 
     def _write_nodes(self, diagram: Diagram, lines: list[str]) -> None:
         """Write standalone nodes."""
@@ -176,8 +173,7 @@ class GraphVizGenerator(Generator):
                 grouped_ids.update(elem.children)
 
         standalone_shapes = [
-            elem for elem in diagram.elements
-            if isinstance(elem, Shape) and elem.id not in grouped_ids
+            elem for elem in diagram.elements if isinstance(elem, Shape) and elem.id not in grouped_ids
         ]
 
         for shape in standalone_shapes:
@@ -186,24 +182,24 @@ class GraphVizGenerator(Generator):
             label = self._escape_label(shape.label)
 
             # Add styling attributes
-            attrs = [f"shape={node_shape}", f"label=\"{label}\""]
+            attrs = [f'shape={node_shape}', f'label="{label}"']
 
             if shape.style.fill_color:
-                attrs.append(f"fillcolor=\"{shape.style.fill_color}\"")
-                attrs.append("style=filled")
+                attrs.append(f'fillcolor="{shape.style.fill_color}"')
+                attrs.append('style=filled')
 
             if shape.style.stroke_color:
-                attrs.append(f"color=\"{shape.style.stroke_color}\"")
+                attrs.append(f'color="{shape.style.stroke_color}"')
 
-            lines.append(f"{indent}{sanitized_id} [{', '.join(attrs)}];")
+            lines.append(f'{indent}{sanitized_id} [{", ".join(attrs)}];')
 
         if standalone_shapes:
-            lines.append("")
+            lines.append('')
 
     def _write_connections(self, diagram: Diagram, lines: list[str]) -> None:
         """Write connections/edges."""
         indent = self.config.indent
-        arrow = "->" if self.config.graph_type == "digraph" else "--"
+        arrow = '->' if self.config.graph_type == 'digraph' else '--'
 
         connections = [elem for elem in diagram.elements if isinstance(elem, Connection)]
 
@@ -213,16 +209,16 @@ class GraphVizGenerator(Generator):
 
             attrs = []
             if conn.label:
-                attrs.append(f"label=\"{self._escape_label(conn.label)}\"")
+                attrs.append(f'label="{self._escape_label(conn.label)}"')
 
-            if conn.style.stroke_style == "dashed":
-                attrs.append("style=dashed")
+            if conn.style.stroke_style == 'dashed':
+                attrs.append('style=dashed')
 
-            if conn.connection_type == "bidirectional" and arrow == "->":
-                attrs.append("dir=both")
+            if conn.connection_type == 'bidirectional' and arrow == '->':
+                attrs.append('dir=both')
 
-            attr_str = f" [{', '.join(attrs)}]" if attrs else ""
-            lines.append(f"{indent}{from_id} {arrow} {to_id}{attr_str};")
+            attr_str = f' [{", ".join(attrs)}]' if attrs else ''
+            lines.append(f'{indent}{from_id} {arrow} {to_id}{attr_str};')
 
     def _get_node_shape(self, shape: Shape) -> str:
         """Determine GraphViz node shape."""
@@ -234,25 +230,25 @@ class GraphVizGenerator(Generator):
 
         # Fallback to shape type
         shape_map = {
-            "rectangle": "box",
-            "ellipse": "ellipse",
-            "diamond": "diamond",
-            "text": "plaintext",
+            'rectangle': 'box',
+            'ellipse': 'ellipse',
+            'diamond': 'diamond',
+            'text': 'plaintext',
         }
-        return shape_map.get(shape.shape_type, "box")
+        return shape_map.get(shape.shape_type, 'box')
 
     def _sanitize_id(self, id_str: str) -> str:
         """Sanitize ID for DOT format."""
         # Replace invalid characters
-        sanitized = id_str.replace("-", "_").replace(":", "_").replace(" ", "_")
+        sanitized = id_str.replace('-', '_').replace(':', '_').replace(' ', '_')
         # Ensure starts with letter or underscore
-        if sanitized and not (sanitized[0].isalpha() or sanitized[0] == "_"):
-            sanitized = "n_" + sanitized
-        return sanitized or "node"
+        if sanitized and not (sanitized[0].isalpha() or sanitized[0] == '_'):
+            sanitized = 'n_' + sanitized
+        return sanitized or 'node'
 
     def _escape_label(self, label: str) -> str:
         """Escape label for DOT format."""
-        return label.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+        return label.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
 
 
 # Convenience functions
@@ -277,24 +273,22 @@ def generate_graphviz_to_file(
 ```python
 # In diacea/generators/graphviz.py
 
+
 def detect_graph_type(diagram: Diagram) -> str:
     """Auto-detect whether to use digraph or graph."""
     connections = [elem for elem in diagram.elements if isinstance(elem, Connection)]
 
     if not connections:
-        return "digraph"  # Default
+        return 'digraph'  # Default
 
     # Check if all connections are bidirectional
-    bidirectional_count = sum(
-        1 for conn in connections
-        if conn.connection_type == "bidirectional"
-    )
+    bidirectional_count = sum(1 for conn in connections if conn.connection_type == 'bidirectional')
 
     # If majority are bidirectional, use undirected graph
     if bidirectional_count > len(connections) / 2:
-        return "graph"
+        return 'graph'
 
-    return "digraph"
+    return 'digraph'
 
 
 def detect_optimal_direction(diagram: Diagram) -> str:
@@ -302,7 +296,7 @@ def detect_optimal_direction(diagram: Diagram) -> str:
     shapes = [elem for elem in diagram.elements if isinstance(elem, Shape)]
 
     if not shapes:
-        return "LR"
+        return 'LR'
 
     # Calculate bounding box
     min_x = min(s.position.x for s in shapes)
@@ -315,12 +309,12 @@ def detect_optimal_direction(diagram: Diagram) -> str:
 
     # If wider than tall, use LR (left-right)
     if width > height * 1.5:
-        return "LR"
+        return 'LR'
     # If taller than wide, use TB (top-bottom)
     elif height > width * 1.5:
-        return "TB"
+        return 'TB'
 
-    return "LR"  # Default
+    return 'LR'  # Default
 ```
 
 ## CLI Integration
@@ -404,46 +398,46 @@ class TestGraphVizBasics:
     def test_simple_diagram(self):
         """Test simple two-node diagram."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
                 Shape(
-                    id="A",
-                    label="Node A",
+                    id='A',
+                    label='Node A',
                     position=Point(0, 0),
                     size=Dimensions(100, 50),
                 ),
                 Shape(
-                    id="B",
-                    label="Node B",
+                    id='B',
+                    label='Node B',
                     position=Point(200, 0),
                     size=Dimensions(100, 50),
                 ),
-                Connection(id="conn1", from_id="A", to_id="B", label="connects"),
+                Connection(id='conn1', from_id='A', to_id='B', label='connects'),
             ],
         )
 
         dot = generate_graphviz(diagram)
 
-        assert "digraph G {" in dot
-        assert "A [shape=box, label=\"Node A\"]" in dot
-        assert "B [shape=box, label=\"Node B\"]" in dot
+        assert 'digraph G {' in dot
+        assert 'A [shape=box, label="Node A"]' in dot
+        assert 'B [shape=box, label="Node B"]' in dot
         assert 'A -> B [label="connects"]' in dot
 
     def test_node_shapes(self):
         """Test different node shapes."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
                 Shape(
-                    id="db",
-                    label="Database",
+                    id='db',
+                    label='Database',
                     position=Point(0, 0),
                     size=Dimensions(100, 50),
                     semantic_type=SemanticType.DATABASE,
                 ),
                 Shape(
-                    id="person",
-                    label="User",
+                    id='person',
+                    label='User',
                     position=Point(200, 0),
                     size=Dimensions(100, 50),
                     semantic_type=SemanticType.PERSON,
@@ -453,30 +447,30 @@ class TestGraphVizBasics:
 
         dot = generate_graphviz(diagram)
 
-        assert "shape=cylinder" in dot  # Database
-        assert "shape=ellipse" in dot  # Person
+        assert 'shape=cylinder' in dot  # Database
+        assert 'shape=ellipse' in dot  # Person
 
     def test_clusters(self):
         """Test cluster/subgraph generation."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
                 Group(
-                    id="system_a",
-                    label="System A",
-                    children=["comp1", "comp2"],
+                    id='system_a',
+                    label='System A',
+                    children=['comp1', 'comp2'],
                     position=Point(0, 0),
                     size=Dimensions(300, 200),
                 ),
                 Shape(
-                    id="comp1",
-                    label="Component 1",
+                    id='comp1',
+                    label='Component 1',
                     position=Point(10, 10),
                     size=Dimensions(100, 50),
                 ),
                 Shape(
-                    id="comp2",
-                    label="Component 2",
+                    id='comp2',
+                    label='Component 2',
                     position=Point(150, 10),
                     size=Dimensions(100, 50),
                 ),
@@ -485,58 +479,58 @@ class TestGraphVizBasics:
 
         dot = generate_graphviz(diagram)
 
-        assert "subgraph cluster_system_a" in dot
+        assert 'subgraph cluster_system_a' in dot
         assert 'label="System A"' in dot
-        assert "comp1" in dot
-        assert "comp2" in dot
+        assert 'comp1' in dot
+        assert 'comp2' in dot
 
     def test_edge_styles(self):
         """Test different edge styles."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
-                Shape(id="A", label="A", position=Point(0, 0), size=Dimensions(50, 50)),
-                Shape(id="B", label="B", position=Point(100, 0), size=Dimensions(50, 50)),
+                Shape(id='A', label='A', position=Point(0, 0), size=Dimensions(50, 50)),
+                Shape(id='B', label='B', position=Point(100, 0), size=Dimensions(50, 50)),
                 Connection(
-                    id="conn1",
-                    from_id="A",
-                    to_id="B",
-                    style=Style(stroke_style="dashed"),
+                    id='conn1',
+                    from_id='A',
+                    to_id='B',
+                    style=Style(stroke_style='dashed'),
                 ),
             ],
         )
 
         dot = generate_graphviz(diagram)
 
-        assert "style=dashed" in dot
+        assert 'style=dashed' in dot
 
     def test_bidirectional_connection(self):
         """Test bidirectional arrows."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
-                Shape(id="A", label="A", position=Point(0, 0), size=Dimensions(50, 50)),
-                Shape(id="B", label="B", position=Point(100, 0), size=Dimensions(50, 50)),
+                Shape(id='A', label='A', position=Point(0, 0), size=Dimensions(50, 50)),
+                Shape(id='B', label='B', position=Point(100, 0), size=Dimensions(50, 50)),
                 Connection(
-                    id="conn1",
-                    from_id="A",
-                    to_id="B",
-                    connection_type="bidirectional",
+                    id='conn1',
+                    from_id='A',
+                    to_id='B',
+                    connection_type='bidirectional',
                 ),
             ],
         )
 
         dot = generate_graphviz(diagram)
 
-        assert "dir=both" in dot
+        assert 'dir=both' in dot
 
     def test_label_escaping(self):
         """Test special character escaping in labels."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
                 Shape(
-                    id="A",
+                    id='A',
                     label='Node with "quotes" and \\ backslash',
                     position=Point(0, 0),
                     size=Dimensions(100, 50),
@@ -556,33 +550,33 @@ class TestGraphVizConfig:
     def test_direction_config(self):
         """Test rankdir configuration."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
-                Shape(id="A", label="A", position=Point(0, 0), size=Dimensions(50, 50)),
+                Shape(id='A', label='A', position=Point(0, 0), size=Dimensions(50, 50)),
             ],
         )
 
-        config = GraphVizConfig(direction="TB")
+        config = GraphVizConfig(direction='TB')
         dot = generate_graphviz(diagram, config)
 
-        assert "rankdir=TB" in dot
+        assert 'rankdir=TB' in dot
 
     def test_undirected_graph(self):
         """Test undirected graph generation."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
-                Shape(id="A", label="A", position=Point(0, 0), size=Dimensions(50, 50)),
-                Shape(id="B", label="B", position=Point(100, 0), size=Dimensions(50, 50)),
-                Connection(id="conn1", from_id="A", to_id="B"),
+                Shape(id='A', label='A', position=Point(0, 0), size=Dimensions(50, 50)),
+                Shape(id='B', label='B', position=Point(100, 0), size=Dimensions(50, 50)),
+                Connection(id='conn1', from_id='A', to_id='B'),
             ],
         )
 
-        config = GraphVizConfig(graph_type="graph")
+        config = GraphVizConfig(graph_type='graph')
         dot = generate_graphviz(diagram, config)
 
-        assert "graph G {" in dot
-        assert "A -- B" in dot  # Undirected edge
+        assert 'graph G {' in dot
+        assert 'A -- B' in dot  # Undirected edge
 
 
 class TestGraphVizDetection:
@@ -591,28 +585,28 @@ class TestGraphVizDetection:
     def test_detect_horizontal_layout(self):
         """Test detection of horizontal layout."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
-                Shape(id="A", label="A", position=Point(0, 0), size=Dimensions(100, 50)),
-                Shape(id="B", label="B", position=Point(300, 0), size=Dimensions(100, 50)),
+                Shape(id='A', label='A', position=Point(0, 0), size=Dimensions(100, 50)),
+                Shape(id='B', label='B', position=Point(300, 0), size=Dimensions(100, 50)),
             ],
         )
 
         direction = detect_optimal_direction(diagram)
-        assert direction == "LR"
+        assert direction == 'LR'
 
     def test_detect_vertical_layout(self):
         """Test detection of vertical layout."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
-                Shape(id="A", label="A", position=Point(0, 0), size=Dimensions(100, 50)),
-                Shape(id="B", label="B", position=Point(0, 300), size=Dimensions(100, 50)),
+                Shape(id='A', label='A', position=Point(0, 0), size=Dimensions(100, 50)),
+                Shape(id='B', label='B', position=Point(0, 300), size=Dimensions(100, 50)),
             ],
         )
 
         direction = detect_optimal_direction(diagram)
-        assert direction == "TB"
+        assert direction == 'TB'
 
 
 class TestGraphVizIntegration:
@@ -627,10 +621,10 @@ class TestGraphVizIntegration:
 
         dot = generate_graphviz(diagram)
 
-        assert "digraph G {" in dot
-        assert dot.endswith("}")
+        assert 'digraph G {' in dot
+        assert dot.endswith('}')
         # Should have nodes and connections
-        assert "->" in dot or "--" in dot
+        assert '->' in dot or '--' in dot
 ```
 
 ## Success Criteria
@@ -693,7 +687,7 @@ diagram = parser.parse(elements)
 dot = generate_graphviz(diagram)
 
 # Custom config
-config = GraphVizConfig(direction="TB", graph_type="graph")
+config = GraphVizConfig(direction='TB', graph_type='graph')
 dot = generate_graphviz(diagram, config)
 ```
 

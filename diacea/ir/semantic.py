@@ -24,7 +24,7 @@ from .elements import Dimensions, Style
 CONFIDENCE_THRESHOLD = 0.7
 
 
-class SemanticType(str, Enum):
+class SemanticType(str, Enum):  # ruff:ignore[replace-str-enum]
     """Semantic types for diagram elements.
 
     Based on common architecture diagram patterns (C4, UML, etc.)

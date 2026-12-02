@@ -114,17 +114,17 @@ class TLDrawParser(Parser):
         elements: list = []
 
         # TLDraw has pages - we'll process the first page for now
-        pages = tldraw_data.get("document", {}).get("pages", {})
+        pages = tldraw_data.get('document', {}).get('pages', {})
 
         if not pages:
-            return Diagram(id="empty", elements=[])
+            return Diagram(id='empty', elements=[])
 
         # Get first page
         first_page_id = next(iter(pages.keys()))
         page = pages[first_page_id]
 
-        shapes = page.get("shapes", {})
-        bindings = page.get("bindings", {})
+        shapes = page.get('shapes', {})
+        bindings = page.get('bindings', {})
 
         # Parse shapes first
         shape_map: dict[str, Shape | Group | Text] = {}
@@ -136,44 +136,44 @@ class TLDrawParser(Parser):
 
         # Parse arrows/connections
         for shape_id, shape_data in shapes.items():
-            if shape_data.get("type") == "arrow":
+            if shape_data.get('type') == 'arrow':
                 conn = self._parse_arrow(shape_id, shape_data, bindings)
                 if conn:
                     elements.append(conn)
 
         return Diagram(
-            id=page.get("id", "diagram"),
-            name=page.get("name"),
+            id=page.get('id', 'diagram'),
+            name=page.get('name'),
             elements=elements,
         )
 
     def _parse_shape(self, shape_id: str, shape_data: dict) -> Shape | Group | Text | None:
         """Parse a TLDraw shape to IR element."""
-        shape_type = shape_data.get("type")
+        shape_type = shape_data.get('type')
 
         # Skip arrows - handled separately
-        if shape_type == "arrow":
+        if shape_type == 'arrow':
             return None
 
         # Get position
-        point = shape_data.get("point", [0, 0])
+        point = shape_data.get('point', [0, 0])
         position = Point(x=point[0], y=point[1])
 
         # Get size
-        size_data = shape_data.get("size", [100, 100])
+        size_data = shape_data.get('size', [100, 100])
         size = Dimensions(width=size_data[0], height=size_data[1])
 
         # Get label
-        label = shape_data.get("label", shape_data.get("name", ""))
+        label = shape_data.get('label', shape_data.get('name', ''))
 
         # Parse style
-        style = self._parse_style(shape_data.get("style", {}))
+        style = self._parse_style(shape_data.get('style', {}))
 
         # Determine shape type
         ir_shape_type = self._map_shape_type(shape_type)
 
         # Check if it's a group
-        children_ids = shape_data.get("children", [])
+        children_ids = shape_data.get('children', [])
         if children_ids:
             return Group(
                 id=shape_id,
@@ -185,7 +185,7 @@ class TLDrawParser(Parser):
             )
 
         # Check if it's text
-        if shape_type == "text":
+        if shape_type == 'text':
             return Text(
                 id=shape_id,
                 content=label,
@@ -221,41 +221,41 @@ class TLDrawParser(Parser):
         bindings: dict,
     ) -> Connection | None:
         """Parse TLDraw arrow to IR connection."""
-        handles = arrow_data.get("handles", {})
+        handles = arrow_data.get('handles', {})
 
-        start_handle = handles.get("start", {})
-        end_handle = handles.get("end", {})
+        start_handle = handles.get('start', {})
+        end_handle = handles.get('end', {})
 
-        start_binding_id = start_handle.get("bindingId")
-        end_binding_id = end_handle.get("bindingId")
+        start_binding_id = start_handle.get('bindingId')
+        end_binding_id = end_handle.get('bindingId')
 
         # Get bound shape IDs from bindings
         from_id = None
         to_id = None
 
         if start_binding_id and start_binding_id in bindings:
-            from_id = bindings[start_binding_id].get("toId")
+            from_id = bindings[start_binding_id].get('toId')
 
         if end_binding_id and end_binding_id in bindings:
-            to_id = bindings[end_binding_id].get("toId")
+            to_id = bindings[end_binding_id].get('toId')
 
         if not from_id or not to_id:
             return None  # Can't create connection without both endpoints
 
         # Get label
-        label = arrow_data.get("label", "")
+        label = arrow_data.get('label', '')
 
         # Parse style
-        style = self._parse_style(arrow_data.get("style", {}))
+        style = self._parse_style(arrow_data.get('style', {}))
 
         # Determine if bidirectional
-        decorations = arrow_data.get("decorations", {})
-        start_dec = decorations.get("start")
-        end_dec = decorations.get("end")
+        decorations = arrow_data.get('decorations', {})
+        start_dec = decorations.get('start')
+        end_dec = decorations.get('end')
 
-        connection_type = "directed"
-        if start_dec == "arrow" and end_dec == "arrow":
-            connection_type = "bidirectional"
+        connection_type = 'directed'
+        if start_dec == 'arrow' and end_dec == 'arrow':
+            connection_type = 'bidirectional'
 
         return Connection(
             id=arrow_id,
@@ -270,37 +270,37 @@ class TLDrawParser(Parser):
         """Parse TLDraw style to IR style."""
         # TLDraw uses named colors and sizes, need to map them
         color_map = {
-            "black": "#1d1d1d",
-            "white": "#ffffff",
-            "lightGray": "#c6cbd1",
-            "gray": "#788492",
-            "darkGray": "#1d1d1d",
-            "red": "#ff0000",
-            "orange": "#ff8800",
-            "yellow": "#ffff00",
-            "green": "#00ff00",
-            "blue": "#0000ff",
-            "indigo": "#4b0082",
-            "violet": "#ee82ee",
+            'black': '#1d1d1d',
+            'white': '#ffffff',
+            'lightGray': '#c6cbd1',
+            'gray': '#788492',
+            'darkGray': '#1d1d1d',
+            'red': '#ff0000',
+            'orange': '#ff8800',
+            'yellow': '#ffff00',
+            'green': '#00ff00',
+            'blue': '#0000ff',
+            'indigo': '#4b0082',
+            'violet': '#ee82ee',
         }
 
         size_map = {
-            "small": 2,
-            "medium": 3,
-            "large": 5,
+            'small': 2,
+            'medium': 3,
+            'large': 5,
         }
 
-        color = style_data.get("color", "black")
-        stroke_color = color_map.get(color, "#000000")
+        color = style_data.get('color', 'black')
+        stroke_color = color_map.get(color, '#000000')
 
-        size = style_data.get("size", "medium")
+        size = style_data.get('size', 'medium')
         stroke_width = size_map.get(size, 3)
 
-        is_filled = style_data.get("isFilled", False)
+        is_filled = style_data.get('isFilled', False)
         fill_color = stroke_color if is_filled else None
 
-        dash = style_data.get("dash", "solid")
-        stroke_style = "dashed" if dash in ["dashed", "dotted"] else "solid"
+        dash = style_data.get('dash', 'solid')
+        stroke_style = 'dashed' if dash in ['dashed', 'dotted'] else 'solid'
 
         return Style(
             fill_color=fill_color,
@@ -312,15 +312,15 @@ class TLDrawParser(Parser):
     def _map_shape_type(self, tldraw_type: str) -> str:
         """Map TLDraw shape type to IR shape type."""
         type_map = {
-            "rectangle": "rectangle",
-            "ellipse": "ellipse",
-            "triangle": "triangle",
-            "diamond": "diamond",
-            "text": "text",
-            "draw": "freehand",
-            "sticky": "note",
+            'rectangle': 'rectangle',
+            'ellipse': 'ellipse',
+            'triangle': 'triangle',
+            'diamond': 'diamond',
+            'text': 'text',
+            'draw': 'freehand',
+            'sticky': 'note',
         }
-        return type_map.get(tldraw_type, "rectangle")
+        return type_map.get(tldraw_type, 'rectangle')
 
 
 # Convenience function
@@ -335,20 +335,21 @@ def parse_tldraw(tldraw_data: dict[str, Any]) -> Diagram:
 ```python
 # Extension for multi-page support
 
+
 class TLDrawMultiPageParser(TLDrawParser):
     """Parse all pages from TLDraw document."""
 
     def parse_all_pages(self, tldraw_data: dict[str, Any]) -> list[Diagram]:
         """Parse all pages to separate diagrams."""
-        pages = tldraw_data.get("document", {}).get("pages", {})
+        pages = tldraw_data.get('document', {}).get('pages', {})
 
         diagrams = []
         for page_id, page_data in pages.items():
             # Create modified structure with single page
             single_page_data = {
-                "document": {
-                    "id": tldraw_data["document"]["id"],
-                    "pages": {page_id: page_data},
+                'document': {
+                    'id': tldraw_data['document']['id'],
+                    'pages': {page_id: page_data},
                 }
             }
 
@@ -377,18 +378,20 @@ parser.add_argument(
     help='Input format (default: auto-detect)',
 )
 
+
 # Detection logic
 def detect_input_format(data: dict) -> str:
     """Detect input format from JSON structure."""
     # TLDraw has "document" -> "pages" structure
-    if "document" in data and "pages" in data.get("document", {}):
-        return "tldraw"
+    if 'document' in data and 'pages' in data.get('document', {}):
+        return 'tldraw'
 
     # Excalidraw has "elements" or "type": "excalidraw/clipboard"
-    if "elements" in data or data.get("type") == "excalidraw/clipboard":
-        return "excalidraw"
+    if 'elements' in data or data.get('type') == 'excalidraw/clipboard':
+        return 'excalidraw'
 
-    raise ValueError("Unknown input format")
+    raise ValueError('Unknown input format')
+
 
 # In main():
 with open(args.input) as f:
@@ -403,10 +406,12 @@ else:
 # Parse based on format
 if input_format == 'tldraw':
     from diacea.parsers.tldraw import parse_tldraw
+
     elements_key = None  # TLDraw parser handles full document
     diagram = parse_tldraw(input_data)
 elif input_format == 'excalidraw':
     from diacea.ir.parser import ExcalidrawParser
+
     elements = input_data.get('elements', [])
     parser = ExcalidrawParser()
     diagram = parser.parse(elements)
@@ -428,24 +433,24 @@ class TestTLDrawParser:
     def test_parse_simple_shape(self):
         """Test parsing simple rectangle."""
         tldraw_data = {
-            "document": {
-                "pages": {
-                    "page1": {
-                        "id": "page1",
-                        "shapes": {
-                            "rect1": {
-                                "id": "rect1",
-                                "type": "rectangle",
-                                "point": [100, 100],
-                                "size": [200, 100],
-                                "label": "My Component",
-                                "style": {
-                                    "color": "blue",
-                                    "isFilled": True,
+            'document': {
+                'pages': {
+                    'page1': {
+                        'id': 'page1',
+                        'shapes': {
+                            'rect1': {
+                                'id': 'rect1',
+                                'type': 'rectangle',
+                                'point': [100, 100],
+                                'size': [200, 100],
+                                'label': 'My Component',
+                                'style': {
+                                    'color': 'blue',
+                                    'isFilled': True,
                                 },
                             }
                         },
-                        "bindings": {},
+                        'bindings': {},
                     }
                 }
             }
@@ -456,7 +461,7 @@ class TestTLDrawParser:
         assert len(diagram.elements) == 1
         shape = diagram.elements[0]
         assert isinstance(shape, Shape)
-        assert shape.label == "My Component"
+        assert shape.label == 'My Component'
         assert shape.position.x == 100
         assert shape.position.y == 100
         assert shape.size.width == 200
@@ -465,46 +470,46 @@ class TestTLDrawParser:
     def test_parse_arrow_with_bindings(self):
         """Test parsing arrow with bindings."""
         tldraw_data = {
-            "document": {
-                "pages": {
-                    "page1": {
-                        "id": "page1",
-                        "shapes": {
-                            "rect1": {
-                                "id": "rect1",
-                                "type": "rectangle",
-                                "point": [0, 0],
-                                "size": [100, 50],
-                                "label": "A",
+            'document': {
+                'pages': {
+                    'page1': {
+                        'id': 'page1',
+                        'shapes': {
+                            'rect1': {
+                                'id': 'rect1',
+                                'type': 'rectangle',
+                                'point': [0, 0],
+                                'size': [100, 50],
+                                'label': 'A',
                             },
-                            "rect2": {
-                                "id": "rect2",
-                                "type": "rectangle",
-                                "point": [200, 0],
-                                "size": [100, 50],
-                                "label": "B",
+                            'rect2': {
+                                'id': 'rect2',
+                                'type': 'rectangle',
+                                'point': [200, 0],
+                                'size': [100, 50],
+                                'label': 'B',
                             },
-                            "arrow1": {
-                                "id": "arrow1",
-                                "type": "arrow",
-                                "point": [100, 25],
-                                "handles": {
-                                    "start": {"id": "start", "bindingId": "bind1"},
-                                    "end": {"id": "end", "bindingId": "bind2"},
+                            'arrow1': {
+                                'id': 'arrow1',
+                                'type': 'arrow',
+                                'point': [100, 25],
+                                'handles': {
+                                    'start': {'id': 'start', 'bindingId': 'bind1'},
+                                    'end': {'id': 'end', 'bindingId': 'bind2'},
                                 },
-                                "label": "connects",
+                                'label': 'connects',
                             },
                         },
-                        "bindings": {
-                            "bind1": {
-                                "id": "bind1",
-                                "fromId": "arrow1",
-                                "toId": "rect1",
+                        'bindings': {
+                            'bind1': {
+                                'id': 'bind1',
+                                'fromId': 'arrow1',
+                                'toId': 'rect1',
                             },
-                            "bind2": {
-                                "id": "bind2",
-                                "fromId": "arrow1",
-                                "toId": "rect2",
+                            'bind2': {
+                                'id': 'bind2',
+                                'fromId': 'arrow1',
+                                'toId': 'rect2',
                             },
                         },
                     }
@@ -522,42 +527,42 @@ class TestTLDrawParser:
         assert len(connections) == 1
 
         conn = connections[0]
-        assert conn.from_id == "rect1"
-        assert conn.to_id == "rect2"
-        assert conn.label == "connects"
+        assert conn.from_id == 'rect1'
+        assert conn.to_id == 'rect2'
+        assert conn.label == 'connects'
 
     def test_parse_group(self):
         """Test parsing grouped shapes."""
         tldraw_data = {
-            "document": {
-                "pages": {
-                    "page1": {
-                        "id": "page1",
-                        "shapes": {
-                            "group1": {
-                                "id": "group1",
-                                "type": "group",
-                                "point": [0, 0],
-                                "size": [300, 200],
-                                "label": "System",
-                                "children": ["child1", "child2"],
+            'document': {
+                'pages': {
+                    'page1': {
+                        'id': 'page1',
+                        'shapes': {
+                            'group1': {
+                                'id': 'group1',
+                                'type': 'group',
+                                'point': [0, 0],
+                                'size': [300, 200],
+                                'label': 'System',
+                                'children': ['child1', 'child2'],
                             },
-                            "child1": {
-                                "id": "child1",
-                                "type": "rectangle",
-                                "point": [10, 10],
-                                "size": [100, 50],
-                                "label": "Component 1",
+                            'child1': {
+                                'id': 'child1',
+                                'type': 'rectangle',
+                                'point': [10, 10],
+                                'size': [100, 50],
+                                'label': 'Component 1',
                             },
-                            "child2": {
-                                "id": "child2",
-                                "type": "rectangle",
-                                "point": [150, 10],
-                                "size": [100, 50],
-                                "label": "Component 2",
+                            'child2': {
+                                'id': 'child2',
+                                'type': 'rectangle',
+                                'point': [150, 10],
+                                'size': [100, 50],
+                                'label': 'Component 2',
                             },
                         },
-                        "bindings": {},
+                        'bindings': {},
                     }
                 }
             }
@@ -567,31 +572,31 @@ class TestTLDrawParser:
 
         groups = [e for e in diagram.elements if isinstance(e, Group)]
         assert len(groups) == 1
-        assert groups[0].label == "System"
+        assert groups[0].label == 'System'
         assert len(groups[0].children) == 2
 
     def test_style_parsing(self):
         """Test style conversion."""
         tldraw_data = {
-            "document": {
-                "pages": {
-                    "page1": {
-                        "id": "page1",
-                        "shapes": {
-                            "rect1": {
-                                "id": "rect1",
-                                "type": "rectangle",
-                                "point": [0, 0],
-                                "size": [100, 50],
-                                "style": {
-                                    "color": "red",
-                                    "size": "large",
-                                    "isFilled": True,
-                                    "dash": "dashed",
+            'document': {
+                'pages': {
+                    'page1': {
+                        'id': 'page1',
+                        'shapes': {
+                            'rect1': {
+                                'id': 'rect1',
+                                'type': 'rectangle',
+                                'point': [0, 0],
+                                'size': [100, 50],
+                                'style': {
+                                    'color': 'red',
+                                    'size': 'large',
+                                    'isFilled': True,
+                                    'dash': 'dashed',
                                 },
                             }
                         },
-                        "bindings": {},
+                        'bindings': {},
                     }
                 }
             }
@@ -600,14 +605,14 @@ class TestTLDrawParser:
         diagram = parse_tldraw(tldraw_data)
 
         shape = diagram.elements[0]
-        assert shape.style.stroke_color == "#ff0000"
-        assert shape.style.fill_color == "#ff0000"
+        assert shape.style.stroke_color == '#ff0000'
+        assert shape.style.fill_color == '#ff0000'
         assert shape.style.stroke_width == 5
-        assert shape.style.stroke_style == "dashed"
+        assert shape.style.stroke_style == 'dashed'
 
     def test_empty_document(self):
         """Test parsing empty document."""
-        tldraw_data = {"document": {"pages": {}}}
+        tldraw_data = {'document': {'pages': {}}}
 
         diagram = parse_tldraw(tldraw_data)
 
@@ -621,17 +626,17 @@ class TestTLDrawCLI:
         """Test auto-detection of TLDraw format."""
         from diacea.cli import detect_input_format
 
-        tldraw_data = {"document": {"pages": {}}}
+        tldraw_data = {'document': {'pages': {}}}
         format_type = detect_input_format(tldraw_data)
-        assert format_type == "tldraw"
+        assert format_type == 'tldraw'
 
     def test_auto_detect_excalidraw(self):
         """Test auto-detection of Excalidraw format."""
         from diacea.cli import detect_input_format
 
-        excalidraw_data = {"elements": []}
+        excalidraw_data = {'elements': []}
         format_type = detect_input_format(excalidraw_data)
-        assert format_type == "excalidraw"
+        assert format_type == 'excalidraw'
 
 
 # Fixture
@@ -639,69 +644,69 @@ class TestTLDrawCLI:
 def sample_tldraw_architecture():
     """Sample TLDraw architecture diagram."""
     return {
-        "document": {
-            "id": "doc1",
-            "pages": {
-                "page1": {
-                    "id": "page1",
-                    "name": "Architecture",
-                    "shapes": {
-                        "user": {
-                            "id": "user",
-                            "type": "ellipse",
-                            "point": [50, 50],
-                            "size": [80, 80],
-                            "label": "User",
+        'document': {
+            'id': 'doc1',
+            'pages': {
+                'page1': {
+                    'id': 'page1',
+                    'name': 'Architecture',
+                    'shapes': {
+                        'user': {
+                            'id': 'user',
+                            'type': 'ellipse',
+                            'point': [50, 50],
+                            'size': [80, 80],
+                            'label': 'User',
                         },
-                        "system": {
-                            "id": "system",
-                            "type": "rectangle",
-                            "point": [300, 50],
-                            "size": [500, 400],
-                            "label": "System",
-                            "children": ["api", "db"],
-                            "style": {"color": "blue", "isFilled": False},
+                        'system': {
+                            'id': 'system',
+                            'type': 'rectangle',
+                            'point': [300, 50],
+                            'size': [500, 400],
+                            'label': 'System',
+                            'children': ['api', 'db'],
+                            'style': {'color': 'blue', 'isFilled': False},
                         },
-                        "api": {
-                            "id": "api",
-                            "type": "rectangle",
-                            "point": [350, 100],
-                            "size": [150, 100],
-                            "label": "API",
+                        'api': {
+                            'id': 'api',
+                            'type': 'rectangle',
+                            'point': [350, 100],
+                            'size': [150, 100],
+                            'label': 'API',
                         },
-                        "db": {
-                            "id": "db",
-                            "type": "cylinder",
-                            "point": [550, 100],
-                            "size": [120, 100],
-                            "label": "Database",
+                        'db': {
+                            'id': 'db',
+                            'type': 'cylinder',
+                            'point': [550, 100],
+                            'size': [120, 100],
+                            'label': 'Database',
                         },
-                        "arrow1": {
-                            "id": "arrow1",
-                            "type": "arrow",
-                            "point": [130, 90],
-                            "handles": {
-                                "start": {"bindingId": "b1"},
-                                "end": {"bindingId": "b2"},
+                        'arrow1': {
+                            'id': 'arrow1',
+                            'type': 'arrow',
+                            'point': [130, 90],
+                            'handles': {
+                                'start': {'bindingId': 'b1'},
+                                'end': {'bindingId': 'b2'},
                             },
-                            "label": "uses",
+                            'label': 'uses',
                         },
-                        "arrow2": {
-                            "id": "arrow2",
-                            "type": "arrow",
-                            "point": [500, 150],
-                            "handles": {
-                                "start": {"bindingId": "b3"},
-                                "end": {"bindingId": "b4"},
+                        'arrow2': {
+                            'id': 'arrow2',
+                            'type': 'arrow',
+                            'point': [500, 150],
+                            'handles': {
+                                'start': {'bindingId': 'b3'},
+                                'end': {'bindingId': 'b4'},
                             },
-                            "label": "queries",
+                            'label': 'queries',
                         },
                     },
-                    "bindings": {
-                        "b1": {"fromId": "arrow1", "toId": "user"},
-                        "b2": {"fromId": "arrow1", "toId": "api"},
-                        "b3": {"fromId": "arrow2", "toId": "api"},
-                        "b4": {"fromId": "arrow2", "toId": "db"},
+                    'bindings': {
+                        'b1': {'fromId': 'arrow1', 'toId': 'user'},
+                        'b2': {'fromId': 'arrow1', 'toId': 'api'},
+                        'b3': {'fromId': 'arrow2', 'toId': 'api'},
+                        'b4': {'fromId': 'arrow2', 'toId': 'db'},
                     },
                 }
             },

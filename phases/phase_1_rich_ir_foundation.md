@@ -65,21 +65,27 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
 
+
 @dataclass
 class Point:
     """2D point."""
+
     x: float
     y: float
+
 
 @dataclass
 class Dimensions:
     """2D dimensions."""
+
     width: float
     height: float
+
 
 @dataclass
 class Style:
     """Visual styling."""
+
     stroke_color: Optional[str] = None
     stroke_width: Optional[float] = None
     fill_color: Optional[str] = None
@@ -87,32 +93,40 @@ class Style:
     font_size: Optional[float] = None
     font_family: Optional[str] = None
 
+
 class ElementType(Enum):
     """Base element types."""
-    SHAPE = "shape"
-    CONNECTION = "connection"
-    TEXT = "text"
-    GROUP = "group"
+
+    SHAPE = 'shape'
+    CONNECTION = 'connection'
+    TEXT = 'text'
+    GROUP = 'group'
+
 
 class ShapeType(Enum):
     """Shape geometries."""
-    RECTANGLE = "rectangle"
-    CIRCLE = "circle"
-    ELLIPSE = "ellipse"
-    DIAMOND = "diamond"
-    POLYGON = "polygon"
-    PATH = "path"  # For complex SVG paths
+
+    RECTANGLE = 'rectangle'
+    CIRCLE = 'circle'
+    ELLIPSE = 'ellipse'
+    DIAMOND = 'diamond'
+    POLYGON = 'polygon'
+    PATH = 'path'  # For complex SVG paths
+
 
 class ConnectionType(Enum):
     """Connection types."""
-    ARROW = "arrow"
-    LINE = "line"
-    BIDIRECTIONAL = "bidirectional"
-    CURVE = "curve"
+
+    ARROW = 'arrow'
+    LINE = 'line'
+    BIDIRECTIONAL = 'bidirectional'
+    CURVE = 'curve'
+
 
 @dataclass
 class Element:
     """Base IR element."""
+
     id: str
     element_type: ElementType
     position: Point
@@ -124,18 +138,22 @@ class Element:
     semantic_type: Optional[str] = None  # e.g., "system", "person", "database"
     semantic_confidence: float = 0.0  # 0.0-1.0 confidence in semantic type
 
+
 @dataclass
 class Shape(Element):
     """Shape element."""
+
     shape_type: ShapeType
     vertices: Optional[list[Point]] = None  # For polygons
 
     def __post_init__(self):
         self.element_type = ElementType.SHAPE
 
+
 @dataclass
 class Connection(Element):
     """Connection between elements."""
+
     from_id: str
     to_id: str
     connection_type: ConnectionType
@@ -145,27 +163,33 @@ class Connection(Element):
     def __post_init__(self):
         self.element_type = ElementType.CONNECTION
 
+
 @dataclass
 class Text(Element):
     """Text element."""
+
     content: str
     bound_to: Optional[str] = None  # ID of element this text is bound to
 
     def __post_init__(self):
         self.element_type = ElementType.TEXT
 
+
 @dataclass
 class Group(Element):
     """Group of elements (container, boundary, layer)."""
+
     children: list[str] = field(default_factory=list)  # Child element IDs
     group_type: Optional[str] = None  # "boundary", "container", "layer"
 
     def __post_init__(self):
         self.element_type = ElementType.GROUP
 
+
 @dataclass
 class Diagram:
     """Complete diagram IR."""
+
     elements: list[Element] = field(default_factory=list)
     metadata: dict = field(default_factory=dict)
 
@@ -212,45 +236,44 @@ class Diagram:
 
 from enum import Enum
 
+
 class SemanticType(Enum):
     """Common semantic types across diagram formats."""
 
     # C4 Model
-    SYSTEM = "system"
-    SYSTEM_BOUNDARY = "system_boundary"
-    CONTAINER = "container"
-    COMPONENT = "component"
-    PERSON = "person"
-    DATABASE = "database"
+    SYSTEM = 'system'
+    SYSTEM_BOUNDARY = 'system_boundary'
+    CONTAINER = 'container'
+    COMPONENT = 'component'
+    PERSON = 'person'
+    DATABASE = 'database'
 
     # Flowchart
-    PROCESS = "process"
-    DECISION = "decision"
-    START_END = "start_end"
-    DATA = "data"
+    PROCESS = 'process'
+    DECISION = 'decision'
+    START_END = 'start_end'
+    DATA = 'data'
 
     # Sequence Diagram
-    ACTOR = "actor"
-    LIFELINE = "lifeline"
-    ACTIVATION = "activation"
+    ACTOR = 'actor'
+    LIFELINE = 'lifeline'
+    ACTIVATION = 'activation'
 
     # Generic
-    BOX = "box"
-    NOTE = "note"
-    LABEL = "label"
+    BOX = 'box'
+    NOTE = 'note'
+    LABEL = 'label'
 
     # Unknown
-    UNKNOWN = "unknown"
+    UNKNOWN = 'unknown'
+
 
 class SemanticInference:
     """Semantic type inference using heuristics."""
 
     @staticmethod
     def infer_from_shape(
-        shape_type: ShapeType,
-        size: Dimensions,
-        text: str = "",
-        metadata: dict = None
+        shape_type: ShapeType, size: Dimensions, text: str = '', metadata: dict = None
     ) -> tuple[SemanticType, float]:
         """
         Infer semantic type from shape characteristics.
@@ -307,6 +330,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from diacea.ir import Diagram
 
+
 class BaseParser(ABC):
     """Base parser interface."""
 
@@ -343,6 +367,7 @@ class BaseParser(ABC):
 from abc import ABC, abstractmethod
 from pathlib import Path
 from diacea.ir import Diagram
+
 
 class BaseGenerator(ABC):
     """Base generator interface."""
@@ -397,6 +422,7 @@ from diacea.ir import Diagram
 **3. Update Converter:**
 ```python
 # diacea/converter.py
+
 
 class DiagramConverter:
     """Unified converter with fluent API."""

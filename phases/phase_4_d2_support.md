@@ -84,25 +84,25 @@ class D2Config:
     """Configuration for D2 generator."""
 
     direction: str | None = None  # up, down, left, right
-    theme: str = "Neutral default"  # D2 theme ID
+    theme: str = 'Neutral default'  # D2 theme ID
     sketch: bool = False  # Sketch mode
     use_icons: bool = False  # Use icon URLs
     icon_map: dict[SemanticType, str] = field(default_factory=dict)
-    indent: str = "  "
+    indent: str = '  '
 
     shape_map: dict[SemanticType, str] = None
 
     def __post_init__(self):
         if self.shape_map is None:
             self.shape_map = {
-                SemanticType.DATABASE: "cylinder",
-                SemanticType.PERSON: "person",
-                SemanticType.QUEUE: "queue",
-                SemanticType.STORAGE: "cylinder",
-                SemanticType.DOCUMENT: "document",
-                SemanticType.CLOUD: "cloud",
-                SemanticType.HEXAGON: "hexagon",
-                SemanticType.DECISION: "diamond",
+                SemanticType.DATABASE: 'cylinder',
+                SemanticType.PERSON: 'person',
+                SemanticType.QUEUE: 'queue',
+                SemanticType.STORAGE: 'cylinder',
+                SemanticType.DOCUMENT: 'document',
+                SemanticType.CLOUD: 'cloud',
+                SemanticType.HEXAGON: 'hexagon',
+                SemanticType.DECISION: 'diamond',
                 # Defaults to rectangle for others
             }
 
@@ -120,8 +120,8 @@ class D2Generator(Generator):
 
         # Direction
         if self.config.direction:
-            lines.append(f"direction: {self.config.direction}")
-            lines.append("")
+            lines.append(f'direction: {self.config.direction}')
+            lines.append('')
 
         # Process groups first to establish hierarchy
         self._build_element_paths(diagram)
@@ -130,10 +130,10 @@ class D2Generator(Generator):
         self._write_elements(diagram, lines, level=0)
 
         # Write connections after all elements defined
-        lines.append("")
+        lines.append('')
         self._write_connections(diagram, lines)
 
-        return "\n".join(lines)
+        return '\n'.join(lines)
 
     def _build_element_paths(self, diagram: Diagram) -> None:
         """Build D2 paths for all elements."""
@@ -152,7 +152,7 @@ class D2Generator(Generator):
                 parent_id = child_to_parent[elem_id]
                 parent_path = get_path(parent_id)
                 sanitized_id = self._sanitize_id(elem_id)
-                return f"{parent_path}.{sanitized_id}" if parent_path else sanitized_id
+                return f'{parent_path}.{sanitized_id}' if parent_path else sanitized_id
             else:
                 return self._sanitize_id(elem_id)
 
@@ -174,8 +174,7 @@ class D2Generator(Generator):
             grouped_ids.update(group.children)
 
         standalone_shapes = [
-            elem for elem in diagram.elements
-            if isinstance(elem, Shape) and elem.id not in grouped_ids
+            elem for elem in diagram.elements if isinstance(elem, Shape) and elem.id not in grouped_ids
         ]
 
         for shape in standalone_shapes:
@@ -188,9 +187,9 @@ class D2Generator(Generator):
 
         # Start container
         if group.label:
-            lines.append(f"{indent}{sanitized_id}: {self._escape_label(group.label)} {{")
+            lines.append(f'{indent}{sanitized_id}: {self._escape_label(group.label)} {{')
         else:
-            lines.append(f"{indent}{sanitized_id} {{")
+            lines.append(f'{indent}{sanitized_id} {{')
 
         # Write children
         for child_id in group.children:
@@ -202,8 +201,8 @@ class D2Generator(Generator):
                     self._write_group(child, diagram, lines, level + 1)
 
         # Close container
-        lines.append(f"{indent}}}")
-        lines.append("")
+        lines.append(f'{indent}}}')
+        lines.append('')
 
     def _write_shape(self, shape: Shape, lines: list[str], level: int) -> None:
         """Write a shape element."""
@@ -212,9 +211,9 @@ class D2Generator(Generator):
 
         # Start definition
         if shape.label:
-            line = f"{indent}{sanitized_id}: {self._escape_label(shape.label)}"
+            line = f'{indent}{sanitized_id}: {self._escape_label(shape.label)}'
         else:
-            line = f"{indent}{sanitized_id}"
+            line = f'{indent}{sanitized_id}'
 
         # Add inline shape if needed
         d2_shape = self._get_d2_shape(shape)
@@ -222,19 +221,19 @@ class D2Generator(Generator):
         has_icon = self.config.use_icons and self._get_icon_url(shape)
 
         if d2_shape or has_style or has_icon:
-            lines.append(line + " {")
+            lines.append(line + ' {')
 
             if d2_shape:
-                lines.append(f"{indent}{self.config.indent}shape: {d2_shape}")
+                lines.append(f'{indent}{self.config.indent}shape: {d2_shape}')
 
             if has_icon:
                 icon_url = self._get_icon_url(shape)
-                lines.append(f"{indent}{self.config.indent}icon: {icon_url}")
+                lines.append(f'{indent}{self.config.indent}icon: {icon_url}')
 
             if has_style:
                 self._write_style(shape, lines, level + 1)
 
-            lines.append(f"{indent}}}")
+            lines.append(f'{indent}}}')
         else:
             lines.append(line)
 
@@ -245,19 +244,19 @@ class D2Generator(Generator):
 
         style_props = []
         if style.fill_color:
-            style_props.append(f"fill: {style.fill_color}")
+            style_props.append(f'fill: {style.fill_color}')
         if style.stroke_color:
-            style_props.append(f"stroke: {style.stroke_color}")
+            style_props.append(f'stroke: {style.stroke_color}')
         if style.stroke_width:
-            style_props.append(f"stroke-width: {style.stroke_width}")
-        if style.stroke_style == "dashed":
-            style_props.append("stroke-dash: 3")
+            style_props.append(f'stroke-width: {style.stroke_width}')
+        if style.stroke_style == 'dashed':
+            style_props.append('stroke-dash: 3')
 
         if style_props:
-            lines.append(f"{indent}style: {{")
+            lines.append(f'{indent}style: {{')
             for prop in style_props:
-                lines.append(f"{indent}{self.config.indent}{prop}")
-            lines.append(f"{indent}}}")
+                lines.append(f'{indent}{self.config.indent}{prop}')
+            lines.append(f'{indent}}}')
 
     def _write_connections(self, diagram: Diagram, lines: list[str]) -> None:
         """Write all connections."""
@@ -274,15 +273,15 @@ class D2Generator(Generator):
             arrow = self._get_arrow_type(conn)
 
             if conn.label:
-                line = f"{from_path} {arrow} {to_path}: {self._escape_label(conn.label)}"
+                line = f'{from_path} {arrow} {to_path}: {self._escape_label(conn.label)}'
             else:
-                line = f"{from_path} {arrow} {to_path}"
+                line = f'{from_path} {arrow} {to_path}'
 
             # Add styling if needed
             if self._connection_has_style(conn):
-                lines.append(line + " {")
+                lines.append(line + ' {')
                 self._write_connection_style(conn, lines, level=1)
-                lines.append("}")
+                lines.append('}')
             else:
                 lines.append(line)
 
@@ -293,23 +292,23 @@ class D2Generator(Generator):
 
         style_props = []
         if style.stroke_color:
-            style_props.append(f"stroke: {style.stroke_color}")
+            style_props.append(f'stroke: {style.stroke_color}')
         if style.stroke_width:
-            style_props.append(f"stroke-width: {style.stroke_width}")
-        if style.stroke_style == "dashed":
-            style_props.append("stroke-dash: 3")
+            style_props.append(f'stroke-width: {style.stroke_width}')
+        if style.stroke_style == 'dashed':
+            style_props.append('stroke-dash: 3')
 
         if style_props:
-            lines.append(f"{indent}style: {{")
+            lines.append(f'{indent}style: {{')
             for prop in style_props:
-                lines.append(f"{indent}{self.config.indent}{prop}")
-            lines.append(f"{indent}}}")
+                lines.append(f'{indent}{self.config.indent}{prop}')
+            lines.append(f'{indent}}}')
 
     def _get_arrow_type(self, conn: Connection) -> str:
         """Get D2 arrow type."""
-        if conn.connection_type == "bidirectional":
-            return "<->"
-        return "->"
+        if conn.connection_type == 'bidirectional':
+            return '<->'
+        return '->'
 
     def _get_d2_shape(self, shape: Shape) -> str | None:
         """Get D2 shape name for element."""
@@ -320,30 +319,21 @@ class D2Generator(Generator):
 
         # Map generic shapes
         shape_map = {
-            "ellipse": "oval",
-            "diamond": "diamond",
-            "hexagon": "hexagon",
+            'ellipse': 'oval',
+            'diamond': 'diamond',
+            'hexagon': 'hexagon',
         }
         return shape_map.get(shape.shape_type)
 
     def _has_custom_style(self, shape: Shape) -> bool:
         """Check if shape has custom styling."""
         style = shape.style
-        return bool(
-            style.fill_color or
-            style.stroke_color or
-            style.stroke_width or
-            style.stroke_style == "dashed"
-        )
+        return bool(style.fill_color or style.stroke_color or style.stroke_width or style.stroke_style == 'dashed')
 
     def _connection_has_style(self, conn: Connection) -> bool:
         """Check if connection has custom styling."""
         style = conn.style
-        return bool(
-            style.stroke_color or
-            style.stroke_width or
-            style.stroke_style == "dashed"
-        )
+        return bool(style.stroke_color or style.stroke_width or style.stroke_style == 'dashed')
 
     def _get_icon_url(self, shape: Shape) -> str | None:
         """Get icon URL for semantic type."""
@@ -355,18 +345,18 @@ class D2Generator(Generator):
         """Sanitize ID for D2 format."""
         # D2 allows hyphens and underscores
         # Replace spaces and special chars
-        sanitized = id_str.replace(" ", "_").replace(":", "_")
+        sanitized = id_str.replace(' ', '_').replace(':', '_')
 
         # Escape if starts with number
         if sanitized and sanitized[0].isdigit():
-            sanitized = "n_" + sanitized
+            sanitized = 'n_' + sanitized
 
-        return sanitized or "node"
+        return sanitized or 'node'
 
     def _escape_label(self, label: str) -> str:
         """Escape label for D2 format."""
         # D2 handles most characters well, but escape special ones
-        return label.replace("\\", "\\\\").replace("\n", "\\n")
+        return label.replace('\\', '\\\\').replace('\n', '\\n')
 
 
 # Convenience functions
@@ -391,6 +381,7 @@ def generate_d2_to_file(
 ```python
 # In diacea/generators/d2.py
 
+
 def detect_optimal_direction(diagram: Diagram) -> str | None:
     """Detect optimal direction based on diagram layout."""
     shapes = [elem for elem in diagram.elements if isinstance(elem, Shape)]
@@ -408,9 +399,9 @@ def detect_optimal_direction(diagram: Diagram) -> str | None:
     height = max_y - min_y
 
     if width > height * 1.5:
-        return "right"
+        return 'right'
     elif height > width * 1.5:
-        return "down"
+        return 'down'
 
     return None  # Let D2 auto-layout
 ```
@@ -488,41 +479,41 @@ class TestD2Basics:
     def test_simple_connection(self):
         """Test simple two-node connection."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
-                Shape(id="A", label="Node A", position=Point(0, 0), size=Dimensions(100, 50)),
-                Shape(id="B", label="Node B", position=Point(200, 0), size=Dimensions(100, 50)),
-                Connection(id="conn1", from_id="A", to_id="B", label="connects"),
+                Shape(id='A', label='Node A', position=Point(0, 0), size=Dimensions(100, 50)),
+                Shape(id='B', label='Node B', position=Point(200, 0), size=Dimensions(100, 50)),
+                Connection(id='conn1', from_id='A', to_id='B', label='connects'),
             ],
         )
 
         d2 = generate_d2(diagram)
 
-        assert "A: Node A" in d2
-        assert "B: Node B" in d2
-        assert "A -> B: connects" in d2
+        assert 'A: Node A' in d2
+        assert 'B: Node B' in d2
+        assert 'A -> B: connects' in d2
 
     def test_nested_containers(self):
         """Test nested container generation."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
                 Group(
-                    id="system",
-                    label="System",
-                    children=["comp1", "comp2"],
+                    id='system',
+                    label='System',
+                    children=['comp1', 'comp2'],
                     position=Point(0, 0),
                     size=Dimensions(300, 200),
                 ),
                 Shape(
-                    id="comp1",
-                    label="Component 1",
+                    id='comp1',
+                    label='Component 1',
                     position=Point(10, 10),
                     size=Dimensions(100, 50),
                 ),
                 Shape(
-                    id="comp2",
-                    label="Component 2",
+                    id='comp2',
+                    label='Component 2',
                     position=Point(150, 10),
                     size=Dimensions(100, 50),
                 ),
@@ -531,26 +522,26 @@ class TestD2Basics:
 
         d2 = generate_d2(diagram)
 
-        assert "system: System {" in d2
-        assert "comp1: Component 1" in d2
-        assert "comp2: Component 2" in d2
-        assert "}" in d2
+        assert 'system: System {' in d2
+        assert 'comp1: Component 1' in d2
+        assert 'comp2: Component 2' in d2
+        assert '}' in d2
 
     def test_shapes(self):
         """Test different shape types."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
                 Shape(
-                    id="db",
-                    label="Database",
+                    id='db',
+                    label='Database',
                     position=Point(0, 0),
                     size=Dimensions(100, 50),
                     semantic_type=SemanticType.DATABASE,
                 ),
                 Shape(
-                    id="person",
-                    label="User",
+                    id='person',
+                    label='User',
                     position=Point(200, 0),
                     size=Dimensions(100, 50),
                     semantic_type=SemanticType.PERSON,
@@ -560,63 +551,63 @@ class TestD2Basics:
 
         d2 = generate_d2(diagram)
 
-        assert "shape: cylinder" in d2
-        assert "shape: person" in d2
+        assert 'shape: cylinder' in d2
+        assert 'shape: person' in d2
 
     def test_styling(self):
         """Test style generation."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
                 Shape(
-                    id="styled",
-                    label="Styled",
+                    id='styled',
+                    label='Styled',
                     position=Point(0, 0),
                     size=Dimensions(100, 50),
-                    style=Style(fill_color="#ff0000", stroke_color="#00ff00"),
+                    style=Style(fill_color='#ff0000', stroke_color='#00ff00'),
                 ),
             ],
         )
 
         d2 = generate_d2(diagram)
 
-        assert "style: {" in d2
-        assert "fill: #ff0000" in d2
-        assert "stroke: #00ff00" in d2
+        assert 'style: {' in d2
+        assert 'fill: #ff0000' in d2
+        assert 'stroke: #00ff00' in d2
 
     def test_bidirectional_connection(self):
         """Test bidirectional arrows."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
-                Shape(id="A", label="A", position=Point(0, 0), size=Dimensions(50, 50)),
-                Shape(id="B", label="B", position=Point(100, 0), size=Dimensions(50, 50)),
+                Shape(id='A', label='A', position=Point(0, 0), size=Dimensions(50, 50)),
+                Shape(id='B', label='B', position=Point(100, 0), size=Dimensions(50, 50)),
                 Connection(
-                    id="conn1",
-                    from_id="A",
-                    to_id="B",
-                    connection_type="bidirectional",
+                    id='conn1',
+                    from_id='A',
+                    to_id='B',
+                    connection_type='bidirectional',
                 ),
             ],
         )
 
         d2 = generate_d2(diagram)
 
-        assert "A <-> B" in d2
+        assert 'A <-> B' in d2
 
     def test_direction_config(self):
         """Test direction configuration."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
-                Shape(id="A", label="A", position=Point(0, 0), size=Dimensions(50, 50)),
+                Shape(id='A', label='A', position=Point(0, 0), size=Dimensions(50, 50)),
             ],
         )
 
-        config = D2Config(direction="down")
+        config = D2Config(direction='down')
         d2 = generate_d2(diagram, config)
 
-        assert "direction: down" in d2
+        assert 'direction: down' in d2
 
 
 class TestD2Integration:
@@ -625,45 +616,45 @@ class TestD2Integration:
     def test_complex_hierarchy(self):
         """Test complex nested hierarchy."""
         diagram = Diagram(
-            id="test",
+            id='test',
             elements=[
                 Group(
-                    id="outer",
-                    label="Outer System",
-                    children=["inner", "comp"],
+                    id='outer',
+                    label='Outer System',
+                    children=['inner', 'comp'],
                     position=Point(0, 0),
                     size=Dimensions(400, 300),
                 ),
                 Group(
-                    id="inner",
-                    label="Inner System",
-                    children=["deep"],
+                    id='inner',
+                    label='Inner System',
+                    children=['deep'],
                     position=Point(10, 10),
                     size=Dimensions(180, 100),
                 ),
                 Shape(
-                    id="deep",
-                    label="Deep Component",
+                    id='deep',
+                    label='Deep Component',
                     position=Point(20, 20),
                     size=Dimensions(80, 40),
                 ),
                 Shape(
-                    id="comp",
-                    label="Component",
+                    id='comp',
+                    label='Component',
                     position=Point(200, 20),
                     size=Dimensions(80, 40),
                 ),
-                Connection(id="conn", from_id="deep", to_id="comp"),
+                Connection(id='conn', from_id='deep', to_id='comp'),
             ],
         )
 
         d2 = generate_d2(diagram)
 
         # Check nested structure
-        assert "outer: Outer System {" in d2
-        assert "inner: Inner System {" in d2
+        assert 'outer: Outer System {' in d2
+        assert 'inner: Inner System {' in d2
         # Connection should use full paths
-        assert "->" in d2
+        assert '->' in d2
 
     def test_end_to_end_excalidraw_to_d2(self, sample_excalidraw_data):
         """Test complete conversion from Excalidraw to D2."""
@@ -675,7 +666,7 @@ class TestD2Integration:
         d2 = generate_d2(diagram)
 
         # Should have valid D2 syntax
-        assert "->" in d2 or ":" in d2
+        assert '->' in d2 or ':' in d2
 ```
 
 ## Success Criteria
@@ -739,7 +730,7 @@ diagram = parser.parse(elements)
 d2_content = generate_d2(diagram)
 
 # Custom config
-config = D2Config(direction="right", sketch=True)
+config = D2Config(direction='right', sketch=True)
 d2_content = generate_d2(diagram, config)
 ```
 

@@ -56,6 +56,7 @@ from diacea.generators.base import BaseGenerator
 from diacea.ir import Diagram, Shape, Connection, ShapeType, ConnectionType
 from diacea.ir.semantic import SemanticType
 
+
 class MermaidGenerator(BaseGenerator):
     """Generate Mermaid diagrams from IR."""
 
@@ -94,12 +95,8 @@ class MermaidGenerator(BaseGenerator):
         connections = diagram.get_connections()
 
         # Check for C4 semantic types
-        c4_types = {SemanticType.SYSTEM, SemanticType.PERSON,
-                    SemanticType.CONTAINER, SemanticType.DATABASE}
-        has_c4 = any(
-            shape.semantic_type and SemanticType(shape.semantic_type) in c4_types
-            for shape in shapes
-        )
+        c4_types = {SemanticType.SYSTEM, SemanticType.PERSON, SemanticType.CONTAINER, SemanticType.DATABASE}
+        has_c4 = any(shape.semantic_type and SemanticType(shape.semantic_type) in c4_types for shape in shapes)
         if has_c4:
             return 'c4'
 
@@ -196,8 +193,7 @@ class MermaidGenerator(BaseGenerator):
 
         # Standalone containers
         for shape in shapes:
-            if (shape.semantic_type == SemanticType.CONTAINER.value
-                and not self._is_in_group(shape.id, groups)):
+            if shape.semantic_type == SemanticType.CONTAINER.value and not self._is_in_group(shape.id, groups):
                 node_id = self._sanitize_id(shape.id)
                 label = self._get_label(shape, diagram)
                 lines.append(f'    Container({node_id}, "{label}")')
@@ -286,6 +282,7 @@ parser.add_argument(
 # In main():
 if args.format == 'mermaid':
     from diacea.generators.mermaid import MermaidGenerator
+
     generator = MermaidGenerator(diagram_type='auto')
     plantuml = generator.generate(ir_diagram)
 ```
@@ -297,15 +294,18 @@ if args.format == 'mermaid':
 ```python
 # tests/generators/test_mermaid_generator.py
 
+
 def test_flowchart_basic():
     """Test basic flowchart generation."""
     diagram = Diagram()
-    diagram.add_element(Shape(
-        id='1',
-        shape_type=ShapeType.RECTANGLE,
-        position=Point(0, 0),
-        size=Dimensions(100, 50),
-    ))
+    diagram.add_element(
+        Shape(
+            id='1',
+            shape_type=ShapeType.RECTANGLE,
+            position=Point(0, 0),
+            size=Dimensions(100, 50),
+        )
+    )
     # ... add more elements
 
     gen = MermaidGenerator(diagram_type='flowchart')
@@ -313,6 +313,7 @@ def test_flowchart_basic():
 
     assert output.startswith('flowchart TD')
     assert '[Box]' in output
+
 
 def test_flowchart_decision_diamond():
     """Test decision node renders as diamond."""
@@ -330,12 +331,11 @@ def test_flowchart_decision_diamond():
 
     assert '{Decision}' in output  # Mermaid diamond syntax
 
+
 def test_flowchart_connections():
     """Test connection rendering."""
-    shape1 = Shape(id='1', shape_type=ShapeType.RECTANGLE,
-                   position=Point(0, 0), size=Dimensions(100, 50))
-    shape2 = Shape(id='2', shape_type=ShapeType.RECTANGLE,
-                   position=Point(200, 0), size=Dimensions(100, 50))
+    shape1 = Shape(id='1', shape_type=ShapeType.RECTANGLE, position=Point(0, 0), size=Dimensions(100, 50))
+    shape2 = Shape(id='2', shape_type=ShapeType.RECTANGLE, position=Point(200, 0), size=Dimensions(100, 50))
     conn = Connection(
         id='c1',
         from_id='1',
@@ -343,7 +343,7 @@ def test_flowchart_connections():
         connection_type=ConnectionType.ARROW,
         position=Point(0, 0),
         size=Dimensions(0, 0),
-        label='connects'
+        label='connects',
     )
     diagram = Diagram(elements=[shape1, shape2, conn])
 
@@ -352,6 +352,7 @@ def test_flowchart_connections():
 
     assert '-->' in output
     assert '|connects|' in output
+
 
 def test_c4_generation():
     """Test C4 diagram generation."""
@@ -376,7 +377,7 @@ def test_c4_generation():
         connection_type=ConnectionType.ARROW,
         position=Point(0, 0),
         size=Dimensions(0, 0),
-        label='uses'
+        label='uses',
     )
     diagram = Diagram(elements=[person, system, conn])
 
@@ -387,6 +388,7 @@ def test_c4_generation():
     assert 'Person(' in output
     assert 'Container(' in output
     assert 'Rel(' in output
+
 
 def test_auto_detect_c4():
     """Test auto-detection of C4 diagrams."""
@@ -404,6 +406,7 @@ def test_auto_detect_c4():
 
     assert output.startswith('C4Context')
 
+
 def test_auto_detect_flowchart():
     """Test auto-detection defaults to flowchart."""
     shape = Shape(
@@ -419,12 +422,11 @@ def test_auto_detect_flowchart():
 
     assert output.startswith('flowchart TD')
 
+
 def test_sequence_diagram():
     """Test sequence diagram generation."""
-    alice = Shape(id='alice', shape_type=ShapeType.RECTANGLE,
-                  position=Point(0, 0), size=Dimensions(100, 50))
-    bob = Shape(id='bob', shape_type=ShapeType.RECTANGLE,
-                position=Point(200, 0), size=Dimensions(100, 50))
+    alice = Shape(id='alice', shape_type=ShapeType.RECTANGLE, position=Point(0, 0), size=Dimensions(100, 50))
+    bob = Shape(id='bob', shape_type=ShapeType.RECTANGLE, position=Point(200, 0), size=Dimensions(100, 50))
     msg = Connection(
         id='m1',
         from_id='alice',
@@ -432,7 +434,7 @@ def test_sequence_diagram():
         connection_type=ConnectionType.ARROW,
         position=Point(0, 0),
         size=Dimensions(0, 0),
-        label='Hello'
+        label='Hello',
     )
     diagram = Diagram(elements=[alice, bob, msg])
 
@@ -443,6 +445,7 @@ def test_sequence_diagram():
     assert 'participant' in output
     assert '>>' in output
     assert 'Hello' in output
+
 
 def test_id_sanitization():
     """Test ID sanitization for Mermaid."""
@@ -460,12 +463,11 @@ def test_id_sanitization():
     # Should only contain alphanumeric
     assert 'boxwithdashes123' in output
 
+
 def test_label_from_bound_text():
     """Test label extraction from bound text."""
-    shape = Shape(id='s1', shape_type=ShapeType.RECTANGLE,
-                  position=Point(0, 0), size=Dimensions(100, 50))
-    text = Text(id='t1', content='My Label', bound_to='s1',
-                position=Point(0, 0), size=Dimensions(0, 0))
+    shape = Shape(id='s1', shape_type=ShapeType.RECTANGLE, position=Point(0, 0), size=Dimensions(100, 50))
+    text = Text(id='t1', content='My Label', bound_to='s1', position=Point(0, 0), size=Dimensions(0, 0))
     diagram = Diagram(elements=[shape, text])
 
     gen = MermaidGenerator(diagram_type='flowchart')
@@ -479,6 +481,7 @@ def test_label_from_bound_text():
 ```python
 # tests/test_integration_mermaid.py
 
+
 def test_excalidraw_to_mermaid():
     """Test full pipeline: Excalidraw → IR → Mermaid."""
     from diacea.parsers.excalidraw import ExcalidrawParser
@@ -486,12 +489,15 @@ def test_excalidraw_to_mermaid():
 
     excalidraw_data = {
         'elements': [
-            {'id': '1', 'type': 'rectangle', 'x': 0, 'y': 0,
-             'width': 100, 'height': 50},
-            {'id': '2', 'type': 'rectangle', 'x': 200, 'y': 0,
-             'width': 100, 'height': 50},
-            {'id': 'a1', 'type': 'arrow', 'startBinding': {'elementId': '1'},
-             'endBinding': {'elementId': '2'}, 'points': [[0, 0], [200, 0]]}
+            {'id': '1', 'type': 'rectangle', 'x': 0, 'y': 0, 'width': 100, 'height': 50},
+            {'id': '2', 'type': 'rectangle', 'x': 200, 'y': 0, 'width': 100, 'height': 50},
+            {
+                'id': 'a1',
+                'type': 'arrow',
+                'startBinding': {'elementId': '1'},
+                'endBinding': {'elementId': '2'},
+                'points': [[0, 0], [200, 0]],
+            },
         ]
     }
 
@@ -510,6 +516,7 @@ def test_excalidraw_to_mermaid():
 ```python
 # tests/test_cli_mermaid.py
 
+
 def test_cli_mermaid_format(tmp_path):
     """Test CLI with Mermaid output."""
     from diacea.cli import main
@@ -517,12 +524,9 @@ def test_cli_mermaid_format(tmp_path):
     input_file = tmp_path / 'input.json'
     output_file = tmp_path / 'output.mmd'
 
-    input_file.write_text(json.dumps({
-        'elements': [
-            {'id': '1', 'type': 'rectangle', 'x': 0, 'y': 0,
-             'width': 100, 'height': 50}
-        ]
-    }))
+    input_file.write_text(
+        json.dumps({'elements': [{'id': '1', 'type': 'rectangle', 'x': 0, 'y': 0, 'width': 100, 'height': 50}]})
+    )
 
     result = main(['-i', str(input_file), '-o', str(output_file), '-f', 'mermaid'])
 
