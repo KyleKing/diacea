@@ -382,9 +382,9 @@ SVG         --+         (with semantic types)      +--> Mermaid
 
 ## Documentation
 
-- **[DEVELOPER.md](DEVELOPER.md)** - Development setup and contributing
-- **[SPEC.md](SPEC.md)** - Detailed specifications and use cases
-- **[AGENTS.md](AGENTS.md)** - AI assistant guide to the codebase
+- **`[DEVELOPER.md](DEVELOPER.md)`** - Development setup and contributing
+- **`[SPEC.md](SPEC.md)`** - Detailed specifications and use cases
+- **`[AGENTS.md](AGENTS.md)`** - AI assistant guide to the codebase
 
 ## Related Projects
 
@@ -393,7 +393,7 @@ SVG         --+         (with semantic types)      +--> Mermaid
 
 ## Contributing
 
-We welcome pull requests! For your pull request to be accepted smoothly, we suggest that you first open a GitHub issue to discuss your idea. For resources on getting started with the code base, see [DEVELOPER.md](DEVELOPER.md).
+We welcome pull requests! For your pull request to be accepted smoothly, we suggest that you first open a GitHub issue to discuss your idea. For resources on getting started with the code base, see `[DEVELOPER.md](DEVELOPER.md)`.
 
 ## Code of Conduct
 
@@ -408,7 +408,7 @@ We follow the [Contributor Covenant Code of Conduct](https://www.contributor-cov
 - **Documentation**: [https://diacea.kyleking.me](https://diacea.kyleking.me)
 - **PyPI**: [https://pypi.org/project/diacea](https://pypi.org/project/diacea)
 - **Repository**: [https://github.com/kyleking/diacea](https://github.com/kyleking/diacea)
-- **Changelog**: [docs/docs/CHANGELOG.md](docs/docs/CHANGELOG.md)
+- **Changelog**: `[docs/docs/CHANGELOG.md](docs/docs/CHANGELOG.md)`
 
 ````
 

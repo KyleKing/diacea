@@ -40,7 +40,7 @@ CSPs consist of variables, domains, and constraints. Solving techniques include 
 
 - ![](https://fiveable.me/_next/image?url=https%3A%2F%2Fstorage.googleapis.com%2Fstatic.prod.fiveable.me%2Fsearch-images%252F%2522Constraint_satisfaction_problems_definition_components_variables_domains_constraints_constraint_graph_visualization%2522-fig-2-full.png&w=1080&q=75)
 
-    Finding the optimal Bayesian network given a constraint graph [PeerJ] [View original](https://peerj.com/articles/cs-122/)
+    Finding the optimal Bayesian network given a constraint graph \[PeerJ\] [View original](https://peerj.com/articles/cs-122/)
 
     Is this image relevant?
 
