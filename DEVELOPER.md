@@ -6,7 +6,7 @@ This guide covers how to set up, develop, test, and contribute to diacea.
 
 ### Prerequisites
 
-- Python 3.10 or higher
+- Python 3.11 or higher
 - [Poetry](https://python-poetry.org/) for dependency management
 
 ### Installation
