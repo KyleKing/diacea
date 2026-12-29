@@ -4,17 +4,17 @@ requires = ["uv_build>=0.9.26,<2.0"]
 
 [dependency-groups]
 dev = [
-  "hypothesis>=6.100",
+  "hypothesis>=6.179.0",
   "lzstring>=1.0.4",
-  "types-defusedxml>=0.7",
-  "types-pyyaml>=6.0",
+  "types-defusedxml>=0.7.0.20261226",
+  "types-pyyaml>=6.0.12.20261229",
 ]
 # Template-owned: `copier update` rewrites this group.
 # Add project dependencies to `dev` above or to `[project].dependencies`.
 # Keep these comments so project edits above merge cleanly.
 template = [
-  "calcipy[recommended]>=8.0.0",
-  "corallium>=2.2.0",
+  "calcipy[recommended]>=8.0.1",
+  "corallium>=2.4.1",
   "pyright>=1.1.414",
 ]
 
@@ -29,13 +29,14 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
 ] # https://pypi.org/classifiers/
 dependencies = [
-  "corallium>=2.2.0",
+  "corallium>=2.4.1",
   "defusedxml>=0.7.1",
   "networkx>=3.4.2,<4",
-  "python-constraint2>=2.0.0b8,<3",
-  "pyyaml>=6.0,<7",
+  "python-constraint2>=2.9.0b8,<3",
+  "pyyaml>=6.0.5,<7",
 ]
 description = "Convert between Excalidraw and PlantUML"
 keywords = ["calcipy_template"]
@@ -51,7 +52,7 @@ diacea = "diacea.mkdocs_plugin:DiaceaPlugin"
 
 [project.optional-dependencies]
 mkdocs = [
-  "mkdocs>=1.5",
+  "mkdocs>=1.6.1",
 ]
 obsidian = [
   "lzstring>=1.0.4",
@@ -104,7 +105,7 @@ markers = [
 # Docs: https://github.com/charliermarsh/ruff
 # Tip: uv run ruff rule unused-noqa
 line-length = 120
-required-version = ">=0.17.7,<0.18.0"
+required-version = ">=0.17.8,<0.18.0"
 target-version = 'py311'
 
 [tool.ruff.format]
