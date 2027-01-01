@@ -7,7 +7,7 @@ dev = [
   "hypothesis>=6.179.0",
   "lzstring>=1.0.4",
   "types-defusedxml>=0.7.0.20261226",
-  "types-pyyaml>=6.0.12.20261229",
+  "types-pyyaml>=6.0.12.20261230",
 ]
 # Template-owned: `copier update` rewrites this group.
 # Add project dependencies to `dev` above or to `[project].dependencies`.
@@ -34,8 +34,8 @@ classifiers = [
 dependencies = [
   "corallium>=2.4.1",
   "defusedxml>=0.7.1",
-  "networkx>=3.4.2,<4",
-  "python-constraint2>=2.9.0b8,<3",
+  "networkx>=3.6.1,<4",
+  "python-constraint2>=2.9.0,<3",
   "pyyaml>=6.0.5,<7",
 ]
 description = "Convert between Excalidraw and PlantUML"
